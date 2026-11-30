@@ -200,6 +200,9 @@
       .promo .actions { grid-template-columns:1fr 1fr; }
     }
 
+    /* Several pets on one link: leave room for the next pet's overlapping photo. */
+    .pet + .pet { margin-top:112px; }
+
     footer { margin:24px 0 0; text-align:center; font-size:13px; color:var(--ink-3); }
     footer .print { background:none; border:0; color:var(--accent); font:inherit; font-weight:700; cursor:pointer; text-decoration:underline; }
 
@@ -223,6 +226,7 @@
       main { margin-top:0; }
       .photo { margin-top:0; }
       .card, .alerts { break-inside:avoid; }
+      .pet + .pet { margin-top:24px; break-before:page; }
     }
   </style>
 </head>
@@ -416,8 +420,7 @@
     }
 
     // ─── Render ──────────────────────────────────────────────────────────────────────────
-    function render(p, expiresAt) {
-      document.title = `${p.name || "Pet"} · Care sheet · PawPass`;
+    function petSheet(p) {
       const sp = SPECIES[p.species] || SPECIES.other;
       const chips = [sp.label, p.breed, ageFrom(p.dob)].filter(has);
       const alerts = (p.criticalAlerts || []).filter(has);
@@ -432,7 +435,7 @@
         quick.push(`<a class="btn btn-secondary" href="${esc(telHref(p.vet.phone))}">${ICON.phone}Call the vet</a>`);
       }
 
-      app.innerHTML = `
+      return `<article class="pet">
         <div class="card hero">
           ${photoBlock(p)}
           <p class="doclabel">Care passport</p>
@@ -450,11 +453,22 @@
         ${section("🩺", "Vet", vetCard(p.vet))}
         ${section("📞", "Emergency contacts", contacts.length
           ? `<div class="card pad">${contacts.map((c) => contactRow(c.name, c.relation, c.phone)).join("")}</div>` : "")}
+      </article>`;
+    }
+
+    // `pets` is the first pet (`snapshot`) followed by any `morePets` on the same link.
+    function render(pets, expiresAt) {
+      const names = pets.map((p) => p.name || "Pet").join(", ");
+      document.title = `${names} · Care sheet · PawPass`;
+      const updatedAt = pets.map((p) => p.updatedAt).filter(has).sort().pop();
+
+      app.innerHTML = `
+        ${pets.map(petSheet).join("")}
 
         ${promo()}
 
         <footer>
-          ${has(p.updatedAt) ? `Updated ${esc(shortDate(p.updatedAt))} · ` : ""}Link active until ${esc(shortDate(expiresAt))}
+          ${updatedAt ? `Updated ${esc(shortDate(updatedAt))} · ` : ""}Link active until ${esc(shortDate(expiresAt))}
           · <button class="print" type="button" onclick="window.print()">Print</button>
         </footer>`;
       wireOpenInApp();
@@ -487,7 +501,7 @@
         })
         .then((doc) => {
           const sheet = decode({ mapValue: { fields: doc.fields } });
-          render(sheet.snapshot || {}, sheet.expiresAt);
+          render([sheet.snapshot || {}, ...(sheet.morePets || [])], sheet.expiresAt);
         })
         .catch((e) => e.message === "gone"
           ? showState(...GONE)

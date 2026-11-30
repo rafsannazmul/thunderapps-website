@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B3D52">
+  <title>Join on PawPass</title>
+
+  <!-- Link previews (iMessage, WhatsApp). Generic on purpose: no names in previews. -->
+  <meta property="og:site_name" content="PawPass">
+  <meta property="og:title" content="You’ve been invited to PawPass">
+  <meta property="og:description" content="Open the invite on your iPhone to see the pets shared with you.">
+  <meta property="og:image" content="https://thunderapps.xyz/pawpass/assets/og-card.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" href="../assets/icon-96.png">
+  <link rel="apple-touch-icon" href="../assets/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    // ─── Config ──────────────────────────────────────────────────────────────────────────
+    // Numeric App Store ID. Keep the same as in ../care/index.html.
+    const APP_STORE_ID = "6809957284";
+    // Must match CareSheetAddress.appScheme in the iOS app (and CFBundleURLSchemes).
+    const APP_SCHEME = "pawpass";
+
+    // Keep in step with ShareCode.parse / CareSheetAddress.isValidShareId in the iOS app.
+    const code = (new URLSearchParams(location.search).get("code") || "").toLowerCase();
+    const isValidCode = /^[23456789abcdefghjkmnpqrstuvwxyz]{12}$/.test(code);
+    const APP_STORE_URL = APP_STORE_ID ? `https://apps.apple.com/app/id${APP_STORE_ID}` : "";
+    const APP_URL = `${APP_SCHEME}://join?code=${code}`;
+
+    // Safari's Smart App Banner: "Open" if installed, "Get" if not.
+    if (APP_STORE_ID) {
+      const m = document.createElement("meta");
+      m.name = "apple-itunes-app";
+      m.content = `app-id=${APP_STORE_ID}` + (isValidCode ? `, app-argument=${APP_URL}` : "");
+      document.head.appendChild(m);
+    }
+  </script>
+
+  <style>
+    /* Tokens mirror Theme.Brand / Theme.Palette in the iOS app. */
+    :root {
+      --deep-teal:#0B3D52; --teal:#17B3A8; --mint:#5ED3C0; --sky:#7EC8FF;
+      --yellow:#FFC15A; --pink:#FF8FA3; --cream:#F8FAF7;
+
+      --bg:#E7F3F1; --surface:#F8FAF7; --ink:#0B3D52; --ink-2:#4C6F7D; --ink-3:#7C9BA7;
+      --line:#C9E1DC; --accent:#0C8076; --on-accent:#F8FAF7; --chip:#DCEFEB;
+      --danger:#C7362F; --danger-wash:#FBE9E7; --shadow:0 4px 18px rgba(11,61,82,.08);
+      --feed:#C98A1E; --feed-wash:#FFF1D6; --meds:#B4405A; --meds-wash:#FFE4EA;
+      --walk:#2C78B8; --walk-wash:#E0F0FF;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#07293A; --surface:#0B3D52; --ink:#F8FAF7; --ink-2:#A9C6D0; --ink-3:#77949F;
+        --line:#1B5468; --accent:#5ED3C0; --on-accent:#08303F; --chip:#11485D;
+        --danger:#FF6B61; --danger-wash:#3A1D22; --shadow:0 4px 18px rgba(0,0,0,.25);
+        --feed:#FFC15A; --feed-wash:#3B3320; --meds:#FF8FA3; --meds-wash:#3D2330;
+        --walk:#7EC8FF; --walk-wash:#16384F;
+      }
+    }
+
+    * { box-sizing:border-box; }
+    html { -webkit-text-size-adjust:100%; }
+    body {
+      margin:0; background:var(--bg); color:var(--ink);
+      font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .rounded { font-family: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif; }
+    a { color:inherit; }
+    img { display:block; }
+
+    /* ─── Brand bar ─── */
+    .brandbar {
+      position:relative; background:var(--deep-teal); color:var(--cream);
+      padding:calc(14px + env(safe-area-inset-top)) 16px 110px;
+      overflow:hidden;
+    }
+    /* Faint paw prints, like the app icon's background. */
+    .brandbar::before {
+      content:""; position:absolute; inset:0; opacity:.09; pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='%235ED3C0'%3E%3Cellipse cx='22' cy='30' rx='8' ry='7'/%3E%3Ccircle cx='13' cy='19' r='3.2'/%3E%3Ccircle cx='19.5' cy='14' r='3.2'/%3E%3Ccircle cx='26.5' cy='14' r='3.2'/%3E%3Ccircle cx='32' cy='19.5' r='3.2'/%3E%3Cg transform='translate(44 44) rotate(-18)'%3E%3Cellipse cx='22' cy='30' rx='8' ry='7'/%3E%3Ccircle cx='13' cy='19' r='3.2'/%3E%3Ccircle cx='19.5' cy='14' r='3.2'/%3E%3Ccircle cx='26.5' cy='14' r='3.2'/%3E%3Ccircle cx='32' cy='19.5' r='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .brandbar-inner { position:relative; max-width:680px; margin:0 auto; display:flex; align-items:center; gap:10px; }
+    .brandbar img { width:36px; height:36px; border-radius:9px; box-shadow:0 0 0 1.5px rgba(94,211,192,.6); }
+    .wordmark { font-weight:900; font-size:22px; letter-spacing:-.01em; }
+    .wordmark span { color:var(--mint); }
+    .brandbar .get {
+      margin-left:auto; text-decoration:none; font-weight:700; font-size:14px;
+      padding:7px 14px; border-radius:999px; background:rgba(248,250,247,.12);
+      border:1px solid rgba(94,211,192,.45); color:var(--cream); white-space:nowrap;
+    }
+
+    main { max-width:680px; margin:-50px auto 0; padding:0 16px 40px; position:relative; }
+
+    /* ─── Hero ─── */
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); }
+    .hero { padding:20px 20px 22px; text-align:center; }
+    .photo {
+      width:136px; height:136px; margin:-80px auto 12px; border-radius:50%;
+      border:5px solid var(--surface); box-shadow:0 0 0 3px var(--mint), var(--shadow);
+      background:var(--species, var(--sky)); overflow:hidden; display:grid; place-items:center;
+    }
+    .photo img { width:100%; height:100%; object-fit:cover; }
+    .photo svg { width:58%; height:58%; color:var(--deep-teal); opacity:.85; }
+    .doclabel { font-size:12px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin:0; }
+    h1 { font-size:34px; line-height:1.1; font-weight:900; margin:4px 0 10px; letter-spacing:-.01em; overflow-wrap:anywhere; }
+    .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:0; padding:0; list-style:none; }
+    .chip { background:var(--chip); color:var(--ink); font-size:14px; font-weight:600; padding:4px 12px; border-radius:999px; }
+
+    /* ─── Quick call actions ─── */
+    .quick { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-top:14px; }
+    .btn {
+      display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px;
+      padding:10px 16px; border-radius:14px; font-weight:800; font-size:16px; text-decoration:none;
+      border:0; cursor:pointer; font-family:inherit;
+    }
+    .btn svg { width:20px; height:20px; flex:none; }
+    .btn-primary { background:var(--accent); color:var(--on-accent); }
+    .btn-secondary { background:var(--surface); color:var(--accent); border:1.5px solid var(--accent); }
+    .btn-dark { background:#000; color:#fff; }
+    .btn[aria-disabled="true"] { opacity:.55; pointer-events:none; }
+
+    /* ─── Sections ─── */
+    section { margin-top:22px; }
+    h2 {
+      display:flex; align-items:center; gap:8px; margin:0 0 8px 4px;
+      font-size:13px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-2);
+    }
+    h2 .ico { font-size:16px; letter-spacing:0; }
+    .pad { padding:6px 16px; }
+    ul.bullets { margin:0; padding:10px 0 10px 20px; }
+    ul.bullets li { padding:3px 0; }
+    ul.bullets li::marker { color:var(--accent); }
+
+    /* Critical alerts: red AND boxed AND labelled AND ▲ — never colour alone (ADR 0007). */
+    .alerts { border:2px solid var(--danger); background:var(--danger-wash); border-radius:16px; padding:14px 16px; }
+    .alerts h2 { color:var(--danger); margin:0 0 6px; }
+    .alerts ul { margin:0; padding:0; list-style:none; }
+    .alerts li { display:flex; gap:10px; font-weight:700; padding:4px 0; }
+    .alerts li::before { content:"▲"; color:var(--danger); font-size:12px; line-height:1.9; }
+
+    /* Daily routine timeline */
+    .row { display:flex; gap:14px; padding:12px 0; border-bottom:1px solid var(--line); align-items:flex-start; }
+    .row:last-child { border-bottom:0; }
+    .time { width:76px; flex:none; font-weight:800; font-variant-numeric:tabular-nums; padding-top:1px; }
+    .time.any { color:var(--ink-3); font-weight:700; font-size:14px; }
+    .what { flex:1; min-width:0; }
+    .what strong { display:block; font-weight:700; overflow-wrap:anywhere; }
+    .what .note { color:var(--ink-2); font-size:14px; margin-top:2px; overflow-wrap:anywhere; }
+    .tag { flex:none; font-size:11px; font-weight:900; letter-spacing:.08em; padding:3px 8px; border-radius:6px; margin-top:2px; }
+    .tag.feed { color:var(--feed); background:var(--feed-wash); }
+    .tag.meds { color:var(--meds); background:var(--meds-wash); }
+    .tag.walk { color:var(--walk); background:var(--walk-wash); }
+
+    /* Contacts */
+    .contact { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+    .contact:last-child { border-bottom:0; }
+    .avatar {
+      width:42px; height:42px; border-radius:50%; flex:none; display:grid; place-items:center;
+      background:var(--chip); color:var(--accent); font-weight:900; font-size:17px;
+    }
+    .contact .who { flex:1; min-width:0; }
+    .contact .who strong { display:block; overflow-wrap:anywhere; }
+    .contact .who span { display:block; color:var(--ink-2); font-size:14px; }
+    .contact .num { display:block; font-weight:800; font-size:17px; font-variant-numeric:tabular-nums; text-decoration:none; color:var(--ink); margin-top:2px; }
+    .call {
+      flex:none; display:flex; align-items:center; gap:6px; text-decoration:none; font-weight:800;
+      font-variant-numeric:tabular-nums; color:var(--on-accent); background:var(--accent);
+      padding:8px 14px; border-radius:999px; font-size:15px;
+    }
+    .call svg { width:16px; height:16px; }
+    .vet-lines { padding:4px 0 12px; color:var(--ink-2); font-size:15px; }
+    .vet-lines a { color:var(--accent); font-weight:600; }
+
+    /* ─── App promo ─── */
+    .promo {
+      margin-top:32px; padding:22px 20px; border-radius:22px; color:var(--cream);
+      background:radial-gradient(120% 140% at 100% 0%, #17B3A8 0%, #0B3D52 55%);
+      display:grid; grid-template-columns:1fr; gap:10px; text-align:center; overflow:hidden;
+    }
+    .promo img { width:150px; height:auto; margin:0 auto -4px; filter:drop-shadow(0 8px 16px rgba(0,0,0,.25)); }
+    .promo h3 { font-size:24px; font-weight:900; margin:0; line-height:1.2; }
+    .promo p { margin:0; color:rgba(248,250,247,.85); }
+    .promo .actions { display:grid; gap:10px; margin-top:6px; }
+    .promo .btn-primary { background:var(--mint); color:#08303F; }
+    .promo .btn-secondary { background:transparent; color:var(--cream); border-color:rgba(248,250,247,.55); }
+    .promo .hint { font-size:13px; color:rgba(248,250,247,.75); min-height:1em; }
+    @media (min-width:560px) {
+      .promo { grid-template-columns:170px 1fr; text-align:left; align-items:center; padding:26px 28px; }
+      .promo img { grid-row:span 4; width:170px; margin:0; }
+      .promo .actions { grid-template-columns:1fr 1fr; }
+    }
+
+    footer { margin:24px 0 0; text-align:center; font-size:13px; color:var(--ink-3); }
+    footer .print { background:none; border:0; color:var(--accent); font:inherit; font-weight:700; cursor:pointer; text-decoration:underline; }
+
+    /* ─── States ─── */
+    .state { padding:28px 20px 30px; text-align:center; }
+    .state-icon { width:76px; height:76px; margin:0 auto 10px; border-radius:50%; display:grid; place-items:center; background:var(--chip); color:var(--accent); }
+    .state-icon svg { width:40px; height:40px; }
+    .state h1 { font-size:24px; }
+    .state p { color:var(--ink-2); margin:0 auto; max-width:380px; }
+    .skel { border-radius:10px; background:linear-gradient(90deg, var(--chip) 25%, var(--line) 50%, var(--chip) 75%); background-size:200% 100%; animation:shimmer 1.3s infinite linear; }
+    @keyframes shimmer { to { background-position:-200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
+
+    /* ─── Print: a clean sheet, no app chrome ─── */
+    @media print {
+      .call { display:none; }
+      :root { --bg:#fff; --surface:#fff; --ink:#111; --ink-2:#444; --line:#ccc; --chip:#eee; --shadow:none; }
+      body { background:#fff; }
+      .brandbar { background:none; color:#111; padding:0 0 8px; }
+      .brandbar::before, .brandbar .get, .promo, .quick, footer .print { display:none; }
+      main { margin-top:0; }
+      .photo { margin-top:0; }
+      .card, .alerts { break-inside:avoid; }
+    }
+
+    /* ─── Join steps ─── */
+    .state .quick { grid-template-columns:1fr; max-width:380px; margin:20px auto 0; }
+    .state .hint { font-size:14px; min-height:1.5em; margin-top:10px; }
+    ol.steps { margin:0; padding:12px 0 12px 22px; }
+    ol.steps li { padding:6px 0; }
+    ol.steps li::marker { color:var(--accent); font-weight:900; }
+  </style>
+</head>
+<body>
+  <header class="brandbar">
+    <div class="brandbar-inner">
+      <img src="../assets/icon-96.png" alt="" width="36" height="36">
+      <div class="wordmark rounded">Paw<span>Pass</span></div>
+      <a class="get" id="get-top" href="#get-app">Get the app</a>
+    </div>
+  </header>
+
+  <main id="app">
+    <noscript><div class="card state"><h1 class="rounded">Open this invite in PawPass</h1><p>Turn on JavaScript, or scan the code with the PawPass app.</p></div></noscript>
+  </main>
+
+  <script>
+    const app = document.getElementById("app");
+
+    const ICON = {
+      phone: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg>',
+      paw: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16.2" rx="5" ry="4.3"/><circle cx="5.2" cy="10.4" r="2.2"/><circle cx="9.2" cy="6.6" r="2.3"/><circle cx="14.8" cy="6.6" r="2.3"/><circle cx="18.8" cy="10.4" r="2.2"/></svg>',
+      download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>',
+      open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    };
+    // iPadOS reports itself as a Mac, hence the touch check.
+    const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    const card = (title, message, extra = "") => `
+      <div class="card state">
+        <div class="state-icon" aria-hidden="true">${ICON.paw}</div>
+        <h1 class="rounded">${title}</h1>
+        <p>${message}</p>
+        ${extra}
+      </div>`;
+
+    const storeButton = (cls) =>
+      `<a class="btn ${cls}" href="${APP_STORE_URL}" rel="noopener">${ICON.download}Download on the App Store</a>`;
+
+    if (APP_STORE_URL) document.getElementById("get-top").href = APP_STORE_URL;
+
+    // The page never reads the invite: Firestore only lets a signed-in app do that, which also
+    // keeps names off the public web. The app says whether the invite is still active.
+    if (!isValidCode) {
+      app.innerHTML = card("This invite code isn’t valid", "Ask the pet’s owner to show their code again in PawPass.",
+        `<div class="quick" id="get-app">${storeButton("btn-primary")}</div>`);
+    } else {
+      const actions = isIOS
+        ? `<button class="btn btn-primary" type="button" id="open-app">${ICON.open}Open in PawPass</button>${storeButton("btn-secondary")}`
+        : storeButton("btn-primary");
+      app.innerHTML = card("You’ve been invited",
+          isIOS ? "Someone wants to share their pets with you on PawPass."
+                : "Someone wants to share their pets with you on PawPass. Open this link on your iPhone, or scan the code with it.",
+          `<div class="quick" id="get-app">${actions}</div><div class="hint" id="open-hint" role="status"></div>`)
+        + `<section><h2>How to join</h2><div class="card pad"><ol class="steps">
+             <li>Install PawPass on your iPhone.</li>
+             <li>Come back to this page and tap <strong>Open in PawPass</strong>, or scan the code again from inside the app.</li>
+             <li>Check the names, then tap <strong>Add to my pets</strong>.</li>
+           </ol></div></section>`;
+    }
+
+    // Try the app; if the page is still in front after a moment, it probably isn't installed.
+    const openButton = document.getElementById("open-app");
+    if (openButton) openButton.addEventListener("click", () => {
+      let left = false;
+      const onHide = () => { left = true; };
+      document.addEventListener("visibilitychange", onHide, { once: true });
+      window.addEventListener("pagehide", onHide, { once: true });
+      location.href = APP_URL;
+      setTimeout(() => {
+        if (left || document.hidden) return;
+        document.getElementById("open-hint").textContent = "Didn’t open? Install PawPass first, then try again.";
+      }, 1600);
+    });
+  </script>
+</body>
+</html>
